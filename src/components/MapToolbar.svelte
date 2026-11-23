@@ -5,6 +5,7 @@
   import CrashLayerControl from './CrashLayerControl.svelte'
   import CrashPointLegend from './CrashPointLegend.svelte'
   import OverlayLayerList from './OverlayLayerList.svelte'
+  import BasemapPicker from './BasemapPicker.svelte'
 
   type Props = {
     children: Snippet<[{ onDrawComplete: (result: DrawResult) => void }]>
@@ -28,6 +29,11 @@
     </div>
     <div class="pointer-events-auto flex min-h-0">
       <OverlayLayerList />
+    </div>
+    <!-- Up here rather than in a bottom corner, where a provider's credit
+         line (Esri's runs to two lines) would run into it. -->
+    <div class="pointer-events-auto">
+      <BasemapPicker />
     </div>
   </div>
   {#if crashVisible}

@@ -2,13 +2,13 @@
 // Keeping this in one place prevents tile settings and attribution from
 // drifting between the two.
 //
-// The basemap is one URL in config/app.yaml, and which kind it is is read off
-// the URL rather than declared. MapLibre only ever accepts a style document —
-// a list of sources and layers — so the two cases differ in who writes that
-// document, not in what MapLibre is given:
+// The basemaps are a list in config/app.yaml, and which kind each is is read
+// off its URL rather than declared. MapLibre only ever accepts a style
+// document — a list of sources and layers — so the two cases differ in who
+// writes that document, not in what MapLibre is given:
 //
 //   vector: the URL *is* a style document, listing its own tile source and the
-//           paint rules for it. Hand MapLibre the URL and it fetches the rest.
+//           paint rules for it. We fetch it ourselves (resolveBasemapStyle).
 //   raster: the URL is a bare tile address. We wrap it in a minimal document
 //           with one source and one layer. There are no paint rules to write,
 //           because raster tiles arrive already drawn.
@@ -17,12 +17,32 @@
 // they are, who to credit) only because a bare URL carries no metadata, while
 // a vector style carries all of it inside. Those values have defaults that
 // suit OpenStreetMap-derived sources, so in practice both cases are one URL.
+//
+// The app adds one choice of its own, "None": a plain background with nothing
+// to download. The map always starts on it, so the app's own layers are up at
+// once whether or not a basemap provider answers (see MapView).
 
 import type { Map as MaplibreMap, StyleSpecification } from 'maplibre-gl'
-import { basemap } from '../data/appConfig'
-import type { AppConfig } from '../types'
+import { basemaps } from '../data/appConfig'
+import type { BasemapOption } from '../types'
 
-export const BASEMAP_ATTRIBUTION = basemap.attribution
+export const NONE_ID = 'none'
+
+export const NONE_OPTION: BasemapOption = {
+  id: NONE_ID,
+  label: 'None',
+  url: '',
+  attribution: '',
+  maxZoom: 0,
+  tileSize: 256,
+}
+
+// Menu order: the configured basemaps, then None.
+export const BASEMAP_OPTIONS: BasemapOption[] = [...basemaps, NONE_OPTION]
+
+export function basemapOption(id: string): BasemapOption | undefined {
+  return BASEMAP_OPTIONS.find((o) => o.id === id)
+}
 
 // Kept in sync with the same check in vite-plugin-app-config.ts, which rejects
 // a URL carrying only some of the three placeholders — the one malformed case
@@ -31,31 +51,118 @@ export function isRasterTemplate(url: string): boolean {
   return url.includes('{z}') && url.includes('{x}') && url.includes('{y}')
 }
 
-// MapLibre's `style` option takes a URL or a style object, so both cases are
-// returned from one function and callers do not branch.
-//
-// The config is a defaulted parameter so tests can exercise both branches
-// without the answer depending on whatever config/app.yaml currently says.
-export function baseMapStyle(
-  config: AppConfig['basemap'] = basemap,
-): string | StyleSpecification {
-  if (!isRasterTemplate(config.url)) return config.url
+// The map area's own background colour (bg-muted), so None and the moment
+// before a basemap arrives look the same.
+const NONE_BACKGROUND = '#f4f4f5'
+
+export function noneStyle(): StyleSpecification {
+  return {
+    version: 8,
+    sources: {},
+    layers: [{ id: 'basemap-none', type: 'background', paint: { 'background-color': NONE_BACKGROUND } }],
+  }
+}
+
+// MapLibre's `style` option takes a URL or a style object: the URL for a
+// vector style, a locally built document for a raster template or for None.
+export function baseMapStyle(option: BasemapOption): string | StyleSpecification {
+  if (option.id === NONE_ID) return noneStyle()
+  if (!isRasterTemplate(option.url)) return option.url
 
   return {
     version: 8,
     sources: {
       basemap: {
         type: 'raster',
-        tiles: [config.url],
-        tileSize: config.tileSize,
+        tiles: [option.url],
+        tileSize: option.tileSize,
         // Declaring this is what makes deep zoom work: MapLibre stretches the
         // deepest real tile to fill closer zooms. Without it, it requests
         // tiles the provider does not have and the map goes blank.
-        maxzoom: config.maxZoom,
-        attribution: config.attribution,
+        maxzoom: option.maxZoom,
+        attribution: option.attribution,
       },
     },
     layers: [{ id: 'basemap', type: 'raster', source: 'basemap' }],
+  }
+}
+
+// MapLibre has no timeout of its own: a style URL that never answers would
+// leave a switch pending for ever.
+export const STYLE_TIMEOUT_MS = 15_000
+
+const resolved = new Map<string, StyleSpecification>()
+
+// The style as a finished document. A vector style is fetched here rather than
+// handed to MapLibre as a URL, because MapLibre drops the current style the
+// moment setStyle is called: if the new one then failed, the crash layers would
+// go with it. Fetching first means a provider that is down or blocked leaves
+// the map exactly as it was. Cached, so switching back costs nothing.
+export async function resolveBasemapStyle(
+  option: BasemapOption,
+  fetcher: typeof fetch = fetch,
+): Promise<StyleSpecification> {
+  const cached = resolved.get(option.id)
+  if (cached) return cached
+  const style = baseMapStyle(option)
+  if (typeof style !== 'string') return style
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), STYLE_TIMEOUT_MS)
+  try {
+    const response = await fetcher(style, { signal: controller.signal })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const doc = (await response.json()) as StyleSpecification & { error?: { message?: string } }
+    // ArcGIS answers an invalid or expired key with HTTP 200 and an error body.
+    if (doc.error || !Array.isArray(doc.layers)) {
+      throw new Error(doc.error?.message ?? 'not a map style document')
+    }
+    resolved.set(option.id, doc)
+    return doc
+  } catch (error) {
+    const reason = controller.signal.aborted ? `no answer within ${STYLE_TIMEOUT_MS}ms` : (error as Error).message
+    throw new Error(`basemap "${option.label}" did not load (${reason}): ${redactKeys(style)}`, { cause: error })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+// Error text is copied into support emails; keep keys out of it.
+export function redactKeys(url: string): string {
+  return url.replace(/([?&](?:token|key|access_token|apikey)=)[^&]+/gi, '$1…')
+}
+
+// Which sources and layers in a style belong to the basemap.
+export type BasemapParts = { layers: Set<string>; sources: Set<string> }
+
+export function basemapParts(style: StyleSpecification): BasemapParts {
+  return {
+    layers: new Set(style.layers.map((l) => l.id)),
+    sources: new Set(Object.keys(style.sources)),
+  }
+}
+
+// The next basemap with the app's own sources and layers carried over from the
+// current style, in their order, on top. Passed to MapLibre's setStyle as
+// transformStyle, so a switch keeps crash points, overlays, sites and drawings
+// without any of them being re-added.
+export function carryAppLayers(
+  previous: StyleSpecification | undefined,
+  next: StyleSpecification,
+  oldBasemap: BasemapParts,
+): StyleSpecification {
+  if (!previous) return next
+  const appSources = Object.fromEntries(
+    Object.entries(previous.sources).filter(([id]) => !oldBasemap.sources.has(id)),
+  )
+  const appLayers = previous.layers.filter((l) => !oldBasemap.layers.has(l.id))
+  const nextLayerIds = new Set(next.layers.map((l) => l.id))
+  const clash = appLayers.find((l) => nextLayerIds.has(l.id)) ?? Object.keys(appSources).find((id) => id in next.sources)
+  if (clash) throw new Error(`basemap and app both use the id "${typeof clash === 'string' ? clash : clash.id}"`)
+  return {
+    ...next,
+    sources: { ...next.sources, ...appSources },
+    layers: [...next.layers, ...appLayers],
   }
 }
 

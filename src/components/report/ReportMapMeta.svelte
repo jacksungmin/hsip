@@ -1,6 +1,5 @@
 <!-- Compact print legend, scale, and attribution shared by report maps. -->
 <script lang="ts">
-  import { BASEMAP_ATTRIBUTION } from '../../map/baseMapStyle'
   import { SEVERITY_MAP_COLORS } from '../../data/severityMeta'
   import type { ReportMapAsset, Severity } from '../../types'
 
@@ -32,7 +31,9 @@
     <span>{asset.scaleLabel}</span>
   </div>
 
-  <span class="report-map-attribution">{BASEMAP_ATTRIBUTION}</span>
+  {#if asset.attribution}
+    <span class="report-map-attribution">{asset.attribution}</span>
+  {/if}
 </div>
 
 <style>

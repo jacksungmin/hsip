@@ -464,12 +464,11 @@ project changed its licence. No access token or account needed.
 
 ### Basemap tiles
 
-**Chosen.** Esri's Navigation style as the default (H-GAC's choice,
-2026-11-22; it shows lane direction and highway classes, which matter
-when reading crash locations), and the basemaps are configurable rather than fixed in code: a list under
+**Chosen.** Esri's Community style as the default (H-GAC's choice,
+2026-11-22), and the basemaps are configurable rather than fixed in code: a list under
 `basemaps.options` in `config/app.yaml`, which the user picks from in a
-menu on the map: Esri Navigation (the default), Light (VersaTiles),
-Esri's Gray and Community street maps, and Esri imagery. Light is kept
+menu on the map: Esri Community (the default), Esri Navigation, Light
+(VersaTiles), Esri Gray, and Esri imagery. Light is kept
 partly as the fallback from another provider for networks that block
 Esri. The muted choices (Light, Gray) are there for when crash points,
 overlay layers, and the user's own drawings need to be the most

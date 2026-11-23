@@ -32,7 +32,7 @@ support:
 #   https://tile.openstreetmap.org/{z}/{x}/{y}.png
 #
 # A copied tile URL may start with "{s}." — the build drops it and says so.
-# The default is Esri Navigation. If the default (or a remembered choice)
+# The default is Esri Community. If the default (or a remembered choice)
 # cannot be loaded, the app tries the next entry from a different site, so
 # keep a basemap from another provider (Light) in the list as a fallback.
 #
@@ -48,6 +48,12 @@ basemaps:
     esri: AAPTaPMcxtotzQUPjytOtgVBu3Q..gNN5wWpjCUWEny5hI4mqvgRYR5ONugqvNBjIbNxERuJLHQQ3HhxpDrdavmipxpTc8EJ25vZzvVO0mS4NV6vPsBkMEZnZMS04M3SYDJgRTPtKXEAlkHKXp57q00LgyFGEDy0KIm9vUS70C6JgAOcE6W-qLO3ahWQXLEiecbGUDHJtWIqs5ceVyssgzE843drUPAm034BdbPDckHOpO9W4Rzm3CJCH8O2830iMETv4YetK7EFKYPAv5u9wwUN9t9uuIA..AT1_jUjGeh7l
 
   options:
+    - id: esri-community
+      label: Community (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/community?token={esri}
+      attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
+      credit: Powered by Esri # Esri's terms require this on the map
+
     - id: esri-navigation
       label: Navigation (Esri)
       url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/navigation?token={esri}
@@ -63,12 +69,6 @@ basemaps:
     - id: esri-gray
       label: Gray (Esri)
       url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/light-gray?token={esri}
-      attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
-      credit: Powered by Esri # Esri's terms require this on the map
-
-    - id: esri-community
-      label: Community (Esri)
-      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/community?token={esri}
       attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
       credit: Powered by Esri # Esri's terms require this on the map
 

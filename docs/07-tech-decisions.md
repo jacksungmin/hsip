@@ -467,7 +467,8 @@ project changed its licence. No access token or account needed.
 **Chosen.** The VersaTiles "neutrino" style as the default, and the
 basemaps are configurable rather than fixed in code: a list under
 `basemaps.options` in `config/app.yaml`, which the user picks from in a
-menu on the map. The app adds a "None" choice of its own. Neutrino is light and muted, which keeps crash
+menu on the map: Light (the default), Esri's Gray, Community and
+Navigation street maps, and Esri imagery. Neutrino is light and muted, which keeps crash
 points, overlay layers, and the user's own drawings the most visible
 things on screen. A background map is there to sit behind the real
 data, not to compete with it.
@@ -494,7 +495,7 @@ address cannot carry: tile depth, tile size, attribution. Those have
 defaults suiting OpenStreetMap-derived sources, so in practice a
 client switching providers still edits one line.
 
-**Esri basemaps and a public key.** Streets and Aerial come from
+**Esri basemaps and a public key.** The Esri choices come from
 Esri's basemap styles service, which needs a key. The app has no
 server, so the key ships in the page; that is acceptable only because
 the key is an ArcGIS Online "API key credentials" item limited to this

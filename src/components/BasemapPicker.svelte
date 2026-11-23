@@ -1,6 +1,6 @@
-<!-- Background map menu, under the overlay list at the top right of the map. Choices come from
-     config/app.yaml plus None; the choice is state (basemapState), and MapView
-     applies it. -->
+<!-- Background map menu, under the overlay list at the top right of the map.
+     Choices come from config/app.yaml; the choice is state (basemapState), and
+     MapView applies it. -->
 <script lang="ts">
   import * as Popover from '$lib/components/ui/popover'
   import Layers from '@lucide/svelte/icons/layers'

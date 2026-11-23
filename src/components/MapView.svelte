@@ -8,6 +8,7 @@
     addSlotLayers,
     basemapParts,
     carryAppLayers,
+    NONE_ID,
     noneStyle,
     resolveBasemapStyle,
     type BasemapParts,
@@ -103,8 +104,12 @@
       next = await resolveBasemapStyle(option)
     } catch (error) {
       if (attempt !== switching) return
-      // The map was never touched: put the menu back on what is drawn.
-      basemapState.revertTo(basemapState.shown().id)
+      // The map was never touched. On startup (nothing drawn yet) try the
+      // default before settling for no background; otherwise put the menu
+      // back on what is drawn.
+      const fallback = basemapState.fallback()
+      const startingUp = basemapState.shown().id === NONE_ID
+      basemapState.revertTo(startingUp && option.id !== fallback.id ? fallback.id : basemapState.shown().id)
       reportError(error as Error, {
         where: 'basemap',
         fatal: false,

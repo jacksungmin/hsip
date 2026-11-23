@@ -25,7 +25,7 @@ support:
   email: support@example.com # shown on error screens; mailto: link
 
 # The background maps in the map's menu, in menu order. The first is the
-# default; the app adds a "None" choice after these. Each is one URL:
+# default. Each is one URL:
 # a style.json is a vector basemap, a {z}/{x}/{y} template is raster. e.g.
 #   https://tiles.versatiles.org/assets/styles/neutrino/style.json
 #   https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?token={esri}
@@ -52,9 +52,21 @@ basemaps:
       # Required. Only you know what your tile provider asks for — copy it from them.
       attribution: © OpenStreetMap contributors
 
-    - id: esri-streets
-      label: Streets (Esri)
-      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/streets?token={esri}
+    - id: esri-gray
+      label: Gray (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/light-gray?token={esri}
+      attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
+      credit: Powered by Esri # Esri's terms require this on the map
+
+    - id: esri-community
+      label: Community (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/community?token={esri}
+      attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
+      credit: Powered by Esri # Esri's terms require this on the map
+
+    - id: esri-navigation
+      label: Navigation (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/navigation?token={esri}
       attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
       credit: Powered by Esri # Esri's terms require this on the map
 
@@ -62,7 +74,7 @@ basemaps:
       label: Aerial (Esri)
       url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?token={esri}
       attribution: "Powered by Esri. Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS User Community"
-      credit: Powered by Esri
+      credit: Powered by Esri # Esri's terms require this on the map
 
     # Raster only, both optional. maxZoom is the deepest zoom the provider has
     # tiles for; set it wrong and the map blanks when zoomed in. tileSize is 512

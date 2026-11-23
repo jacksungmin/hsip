@@ -18,9 +18,10 @@
 // a vector style carries all of it inside. Those values have defaults that
 // suit OpenStreetMap-derived sources, so in practice both cases are one URL.
 //
-// The app adds one choice of its own, "None": a plain background with nothing
-// to download. The map always starts on it, so the app's own layers are up at
-// once whether or not a basemap provider answers (see MapView).
+// The app also has a basemap of its own, "None": a plain background with
+// nothing to download. It is not in the menu. The map starts on it, so the
+// app's own layers are up at once whether or not a provider answers, and it is
+// what stays drawn if the chosen basemap cannot be loaded (see MapView).
 
 import type { Map as MaplibreMap, StyleSpecification } from 'maplibre-gl'
 import { basemaps } from '../data/appConfig'
@@ -30,18 +31,18 @@ export const NONE_ID = 'none'
 
 export const NONE_OPTION: BasemapOption = {
   id: NONE_ID,
-  label: 'None',
+  label: 'No background map',
   url: '',
   attribution: '',
   maxZoom: 0,
   tileSize: 256,
 }
 
-// Menu order: the configured basemaps, then None.
-export const BASEMAP_OPTIONS: BasemapOption[] = [...basemaps, NONE_OPTION]
+// The menu: the configured basemaps, in config order.
+export const BASEMAP_OPTIONS: BasemapOption[] = basemaps
 
 export function basemapOption(id: string): BasemapOption | undefined {
-  return BASEMAP_OPTIONS.find((o) => o.id === id)
+  return id === NONE_ID ? NONE_OPTION : BASEMAP_OPTIONS.find((o) => o.id === id)
 }
 
 // Kept in sync with the same check in vite-plugin-app-config.ts, which rejects

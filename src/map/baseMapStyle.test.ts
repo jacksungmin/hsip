@@ -14,6 +14,7 @@ import {
   BASEMAP_OPTIONS,
   NONE_ID,
   baseMapStyle,
+  basemapOption,
   basemapParts,
   carryAppLayers,
   isRasterTemplate,
@@ -81,8 +82,7 @@ describe('baseMapStyle', () => {
   })
 
   it('builds None locally, with nothing to download', () => {
-    const none = BASEMAP_OPTIONS.find((o) => o.id === NONE_ID)!
-    const style = baseMapStyle(none)
+    const style = baseMapStyle(basemapOption(NONE_ID)!)
     if (typeof style === 'string') throw new Error('expected a style object')
     expect(style.sources).toEqual({})
     expect(style.layers.map((l) => l.type)).toEqual(['background'])
@@ -90,10 +90,11 @@ describe('baseMapStyle', () => {
 })
 
 describe('BASEMAP_OPTIONS', () => {
-  it('lists the configured basemaps first and None last', () => {
+  it('lists the configured basemaps, without the internal None', () => {
     expect(BASEMAP_OPTIONS.length).toBeGreaterThan(1)
-    expect(BASEMAP_OPTIONS.at(-1)!.id).toBe(NONE_ID)
+    expect(BASEMAP_OPTIONS.map((o) => o.id)).not.toContain(NONE_ID)
     expect(new Set(BASEMAP_OPTIONS.map((o) => o.id)).size).toBe(BASEMAP_OPTIONS.length)
+    expect(basemapOption(NONE_ID)?.id).toBe(NONE_ID)
   })
 
   it('has every {key} placeholder filled in by the build', () => {

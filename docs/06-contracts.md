@@ -977,8 +977,9 @@ the odd one out. If styling is ever included, include all of it.
 ### BasemapState
 
 Which background map is showing. The choices are the `basemaps.options`
-list in `config/app.yaml`, in that order, plus a "None" choice the app
-adds itself (`BASEMAP_OPTIONS` in `src/map/baseMapStyle.ts`).
+list in `config/app.yaml`, in that order (`BASEMAP_OPTIONS` in
+`src/map/baseMapStyle.ts`). The app also has an internal "None"
+basemap, a plain background that is not in the menu.
 `BasemapOption` lives in `src/types.ts` and mirrors
 `config/schemas/app.schema.json`.
 
@@ -995,10 +996,11 @@ type BasemapOption = {
 
 interface BasemapState {
   selected(): BasemapOption       // the user's choice
-  select(id: string): void        // also remembered in localStorage
-  revertTo(id: string): void      // after a failed load; not remembered
+  select(id: string): void        // menu choices only
+  revertTo(id: string): void      // after a failed load (may be None)
+  fallback(): BasemapOption       // the menu's first entry
   shown(): BasemapOption          // the one actually drawn
-  setShown(id: string): void      // MapView only
+  setShown(id: string): void      // MapView only; remembers a menu choice in localStorage
 }
 ```
 
@@ -1007,12 +1009,15 @@ interface BasemapState {
 MapLibre's `setStyle`, with `transformStyle` carrying the app's own
 sources and layers over (`carryAppLayers`). A style that fails to arrive
 leaves the map untouched; `MapView` reports it and calls `revertTo`, so
-the menu matches what is drawn while the remembered choice is retried on
-the next visit. Report maps are drawn on `shown()`, and each
+the menu matches what is drawn. A choice is remembered only once it has
+loaded, so a provider blocked on the user's network is never what the
+next visit starts on. Report maps are drawn on `shown()`, and each
 `ReportMapAsset` carries that basemap's `attribution`.
 
 The map always starts on None, which is built locally, so the app's
-layers come up even when no basemap provider answers.
+layers come up even when no basemap provider answers. If the first
+basemap then fails, the default (`fallback()`) is tried; if that fails
+too, None stays drawn and the menu button reads "No background map".
 
 The choice is a per-viewer convenience kept in `localStorage`, not part
 of the user's work, so it is not registered with the snapshot registry.

@@ -6,7 +6,7 @@
 // missing or throw (private windows, blocked site data), and the app then
 // simply starts on the default.
 
-import { BASEMAP_OPTIONS, basemapOption } from '../map/baseMapStyle'
+import { BASEMAP_OPTIONS, NONE_ID, NONE_OPTION, basemapOption } from '../map/baseMapStyle'
 import type { BasemapOption } from '../types'
 
 const STORAGE_KEY = 'hsip.basemap'
@@ -16,6 +16,8 @@ export interface BasemapState {
   selected(): BasemapOption
   select(id: string): void
   revertTo(id: string): void
+  // The menu's first entry, tried when a remembered choice fails on startup.
+  fallback(): BasemapOption
   // The one actually drawn, which lags the choice while a style loads and
   // stays put if it fails. Report maps use this one.
   shown(): BasemapOption
@@ -40,32 +42,37 @@ function remember(id: string): void {
 
 class BasemapStateImpl implements BasemapState {
   // A remembered id the config no longer lists falls back to the default.
-  #selected = $state<string>(basemapOption(remembered() ?? '')?.id ?? BASEMAP_OPTIONS[0].id)
-  #shown = $state<string>('none')
+  #selected = $state<string>(BASEMAP_OPTIONS.find((o) => o.id === remembered())?.id ?? BASEMAP_OPTIONS[0].id)
+  #shown = $state<string>(NONE_ID)
 
   selected(): BasemapOption {
     return basemapOption(this.#selected) ?? BASEMAP_OPTIONS[0]
   }
 
+  // Menu choices only. Remembered once it has actually loaded (setShown), so
+  // a provider that is blocked on this network is never what the next visit
+  // starts on.
   select(id: string): void {
-    if (!basemapOption(id) || id === this.#selected) return
+    if (!BASEMAP_OPTIONS.some((o) => o.id === id) || id === this.#selected) return
     this.#selected = id
-    remember(id)
   }
 
-  // After a basemap fails to load: show the menu on what is really drawn, but
-  // keep the remembered choice, so a provider that was blocked or down today
-  // is tried again next visit.
+  // After a basemap fails to load: put the menu back on what is really drawn.
   revertTo(id: string): void {
     if (basemapOption(id)) this.#selected = id
   }
 
+  fallback(): BasemapOption {
+    return BASEMAP_OPTIONS[0]
+  }
+
   shown(): BasemapOption {
-    return basemapOption(this.#shown) ?? BASEMAP_OPTIONS[BASEMAP_OPTIONS.length - 1]
+    return basemapOption(this.#shown) ?? NONE_OPTION
   }
 
   setShown(id: string): void {
     this.#shown = id
+    if (BASEMAP_OPTIONS.some((o) => o.id === id)) remember(id)
   }
 }
 

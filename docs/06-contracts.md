@@ -998,7 +998,7 @@ interface BasemapState {
   selected(): BasemapOption       // the user's choice
   select(id: string): void        // menu choices only
   revertTo(id: string): void      // after a failed load (may be None)
-  fallback(): BasemapOption       // the menu's first entry
+  fallback(failedHosts: Set<string>): BasemapOption | undefined  // first entry from a site that has not failed
   shown(): BasemapOption          // the one actually drawn
   setShown(id: string): void      // MapView only; remembers a menu choice in localStorage
 }
@@ -1016,8 +1016,10 @@ next visit starts on. Report maps are drawn on `shown()`, and each
 
 The map always starts on None, which is built locally, so the app's
 layers come up even when no basemap provider answers. If the first
-basemap then fails, the default (`fallback()`) is tried; if that fails
-too, None stays drawn and the menu button reads "No background map".
+basemap then fails, the first entry served from a site that has not
+failed yet is tried (`fallback()`), so one blocked Esri map does not mean
+waiting out every Esri map in turn; when none is left, None stays drawn
+and the menu button reads "No background map".
 
 The choice is a per-viewer convenience kept in `localStorage`, not part
 of the user's work, so it is not registered with the snapshot registry.

@@ -464,14 +464,16 @@ project changed its licence. No access token or account needed.
 
 ### Basemap tiles
 
-**Chosen.** The VersaTiles "neutrino" style as the default, and the
-basemaps are configurable rather than fixed in code: a list under
+**Chosen.** Esri's Navigation style as the default (H-GAC's choice,
+2026-11-22; it shows lane direction and highway classes, which matter
+when reading crash locations), and the basemaps are configurable rather than fixed in code: a list under
 `basemaps.options` in `config/app.yaml`, which the user picks from in a
-menu on the map: Light (the default), Esri's Gray, Community and
-Navigation street maps, and Esri imagery. Neutrino is light and muted, which keeps crash
-points, overlay layers, and the user's own drawings the most visible
-things on screen. A background map is there to sit behind the real
-data, not to compete with it.
+menu on the map: Esri Navigation (the default), Light (VersaTiles),
+Esri's Gray and Community street maps, and Esri imagery. Light is kept
+partly as the fallback from another provider for networks that block
+Esri. The muted choices (Light, Gray) are there for when crash points,
+overlay layers, and the user's own drawings need to be the most
+visible things on screen.
 
 Attribution for OpenStreetMap and VersaTiles is shown on the map, as
 their terms require. The attribution string is configured alongside

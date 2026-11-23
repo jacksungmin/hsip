@@ -6,7 +6,7 @@
 // missing or throw (private windows, blocked site data), and the app then
 // simply starts on the default.
 
-import { BASEMAP_OPTIONS, NONE_ID, NONE_OPTION, basemapOption } from '../map/baseMapStyle'
+import { BASEMAP_OPTIONS, NONE_ID, NONE_OPTION, basemapHost, basemapOption } from '../map/baseMapStyle'
 import type { BasemapOption } from '../types'
 
 const STORAGE_KEY = 'hsip.basemap'
@@ -16,8 +16,9 @@ export interface BasemapState {
   selected(): BasemapOption
   select(id: string): void
   revertTo(id: string): void
-  // The menu's first entry, tried when a remembered choice fails on startup.
-  fallback(): BasemapOption
+  // What to try when a basemap fails on startup: the first menu entry not
+  // served from a site that has already failed, or undefined if none is left.
+  fallback(failedHosts: Set<string>): BasemapOption | undefined
   // The one actually drawn, which lags the choice while a style loads and
   // stays put if it fails. Report maps use this one.
   shown(): BasemapOption
@@ -62,8 +63,8 @@ class BasemapStateImpl implements BasemapState {
     if (basemapOption(id)) this.#selected = id
   }
 
-  fallback(): BasemapOption {
-    return BASEMAP_OPTIONS[0]
+  fallback(failedHosts: Set<string>): BasemapOption | undefined {
+    return BASEMAP_OPTIONS.find((o) => !failedHosts.has(basemapHost(o)))
   }
 
   shown(): BasemapOption {

@@ -9,6 +9,7 @@
     basemapParts,
     carryAppLayers,
     NONE_ID,
+    basemapHost,
     noneStyle,
     resolveBasemapStyle,
     type BasemapParts,
@@ -90,6 +91,8 @@
   // Applies the user's choice. Keyed on the choice, per the rule that map
   // calls happen in an $effect keyed on state rather than in event handlers.
   let switching = 0
+  // Sites whose basemap failed this session, so start-up fallback skips them.
+  const failedHosts = new Set<string>()
   $effect(() => {
     const map = mapInstance
     const option = basemapState.selected()
@@ -104,12 +107,13 @@
       next = await resolveBasemapStyle(option)
     } catch (error) {
       if (attempt !== switching) return
-      // The map was never touched. On startup (nothing drawn yet) try the
-      // default before settling for no background; otherwise put the menu
-      // back on what is drawn.
-      const fallback = basemapState.fallback()
+      // The map was never touched. On startup (nothing drawn yet) try the next
+      // basemap from a site that has not failed before settling for no
+      // background; otherwise put the menu back on what is drawn.
+      failedHosts.add(basemapHost(option))
       const startingUp = basemapState.shown().id === NONE_ID
-      basemapState.revertTo(startingUp && option.id !== fallback.id ? fallback.id : basemapState.shown().id)
+      const next = startingUp ? basemapState.fallback(failedHosts) : undefined
+      basemapState.revertTo(next?.id ?? basemapState.shown().id)
       reportError(error as Error, {
         where: 'basemap',
         fatal: false,

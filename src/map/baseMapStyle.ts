@@ -45,6 +45,18 @@ export function basemapOption(id: string): BasemapOption | undefined {
   return id === NONE_ID ? NONE_OPTION : BASEMAP_OPTIONS.find((o) => o.id === id)
 }
 
+// The site a basemap is served from. Basemaps from one provider share it, and
+// a network that blocks one blocks them all, so after one fails the others
+// from that site are not worth the wait (a blocked request can take the full
+// timeout to fail).
+export function basemapHost(option: BasemapOption): string {
+  try {
+    return new URL(option.url).host
+  } catch {
+    return option.url
+  }
+}
+
 // Kept in sync with the same check in vite-plugin-app-config.ts, which rejects
 // a URL carrying only some of the three placeholders — the one malformed case
 // this test would silently read as a vector style.

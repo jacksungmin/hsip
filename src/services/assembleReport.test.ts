@@ -114,6 +114,7 @@ function makeInput(overrides: Partial<AssembleReportInput> = {}): AssembleReport
     analysisRange: '2023-2025',
     historyRange: '2018-2025',
     guidelines: '2027 TxDOT HSIP Guidelines',
+    crashData: 'TxDOT CRIS, downloaded May 19, 2026 (2021-2025 crash years)',
     buildId: 'abc123',
     appVersion: '0.1.0',
     ...overrides,
@@ -196,6 +197,7 @@ describe('assembleReport', () => {
     expect(result.methods.analysisRange).toBe('2023-2025')
     expect(result.methods.historyRange).toBe('2018-2025')
     expect(result.methods.guidelines).toBe('2027 TxDOT HSIP Guidelines')
+    expect(result.methods.crashData).toBe('TxDOT CRIS, downloaded May 19, 2026 (2021-2025 crash years)')
     expect(result.methods.crashCostTable).toEqual(defaultCosts)
     expect(result.metadata.buildId).toBe('abc123')
     expect(result.metadata.appVersion).toBe('0.1.0')

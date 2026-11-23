@@ -77,6 +77,7 @@ describe('SII consistency between planning and the report', () => {
       analysisRange: HSIP_PERIOD_LABEL,
       historyRange: '2018-2025',
       guidelines: '2027 TxDOT HSIP Guidelines',
+      crashData: 'TxDOT CRIS, downloaded May 19, 2026 (2021-2025 crash years)',
       buildId: 'test',
       appVersion: 'test',
     })

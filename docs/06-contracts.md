@@ -373,6 +373,7 @@ type ReportPayload = {
     analysisRange: string                           // display string, e.g. "2023-2025"
     historyRange: string                            // full crash history in the data, e.g. "2018-2025"
     guidelines: string                              // e.g. "2027 TxDOT HSIP Guidelines"
+    crashData: string                               // e.g. "TxDOT CRIS, downloaded May 19, 2026 (2021-2025 crash years)"
     crashCostTable: CrashCostEntry[]
   }
   metadata: {

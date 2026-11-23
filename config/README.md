@@ -53,7 +53,7 @@ to cite.
 | `hsip/countermeasures.csv` | The HSIP countermeasure catalog: reduction factors, service life, emphasis areas | TxDOT revises the HSIP guide |
 | `hsip/hsip_rules.yaml` | Which crashes each countermeasure is credited against | A crediting rule is found to be wrong |
 | `hsip/ea_rules.yaml` | Which crashes fall into each emphasis area | An emphasis area definition changes |
-| `hsip/hsip_program.yaml` | The guidelines edition shown on the report, and the SII analysis years (the crash years every benefit is counted from) | Each new call for projects |
+| `hsip/hsip_program.yaml` | The guidelines edition shown on the report, the SII analysis years (the crash years every benefit is counted from), and the crash data download date shown on the splash screen and report | Each new call for projects, and each crash data refresh |
 
 The two `*_rules.yaml` files share one condition language, documented in
 the header of each. Both have the same trap: **a misspelled CRIS field

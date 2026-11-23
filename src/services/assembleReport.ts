@@ -32,6 +32,7 @@ export type AssembleReportInput = {
   analysisRange: string
   historyRange: string
   guidelines: string
+  crashData: string
   buildId: string
   appVersion: string
 }
@@ -168,6 +169,7 @@ export function assembleReport(input: AssembleReportInput): ReportPayload {
     analysisRange,
     historyRange,
     guidelines,
+    crashData,
     buildId,
     appVersion,
   } = input
@@ -213,7 +215,7 @@ export function assembleReport(input: AssembleReportInput): ReportPayload {
     projectInfo,
     sites: siteBlocks,
     countermeasures: uniqueCountermeasures,
-    methods: { analysisYears, analysisRange, historyRange, guidelines, crashCostTable },
+    methods: { analysisYears, analysisRange, historyRange, guidelines, crashData, crashCostTable },
     metadata: { buildId, appVersion },
   }
 }

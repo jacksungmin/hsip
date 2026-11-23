@@ -6,7 +6,7 @@
   import { identity } from '../data/appConfig'
   import hgacLogo from '../../config/assets/logo.png'
   import splashMarkdown from '../../config/splash.md?raw'
-  import { HSIP_GUIDELINES, HSIP_PERIOD_LABEL } from '../data/hsipProgram'
+  import { HSIP_CRASH_DATA, HSIP_GUIDELINES, HSIP_PERIOD_LABEL } from '../data/hsipProgram'
   import { PREVIEW_LABEL } from '../data/release'
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right'
   import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle'
@@ -26,6 +26,7 @@
   const tokens: Record<string, string> = {
     guidelines: HSIP_GUIDELINES,
     analysisRange: HSIP_PERIOD_LABEL,
+    crashData: HSIP_CRASH_DATA,
   }
   const splashHtml = marked.parse(
     splashMarkdown

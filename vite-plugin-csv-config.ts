@@ -114,6 +114,40 @@ function buildCrashCosts(): CrashCostJson[] {
 type HsipProgramJson = {
   guidelines: string
   analysisYears: number[]
+  // e.g. "TxDOT CRIS, downloaded May 19, 2026 (2021-2025 crash years)"
+  crashData: string
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+// The download description, formatted here so the app shows the same words
+// everywhere and no time zone can move the date.
+function buildCrashData(where: string, raw: unknown, analysisYears: number[]): string {
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) {
+    fail(where, '`crashData` is required: source, downloaded (YYYY-MM-DD) and years (e.g. 2021-2025)')
+  }
+  const data = raw as Record<string, unknown>
+  const source = typeof data.source === 'string' ? data.source.trim() : ''
+  if (!source) fail(where, '`crashData.source` is required, e.g. TxDOT CRIS')
+
+  // YAML reads an unquoted date as a Date; accept that or the same text quoted.
+  const downloaded = data.downloaded instanceof Date ? data.downloaded.toISOString().slice(0, 10) : String(data.downloaded ?? '')
+  const date = downloaded.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!date || Number(date[2]) < 1 || Number(date[2]) > 12) {
+    fail(where, `\`crashData.downloaded\` must be a date like 2026-05-19 (got ${JSON.stringify(data.downloaded)})`)
+  }
+
+  const years = String(data.years ?? '').match(/^(\d{4})\s*-\s*(\d{4})$/)
+  if (!years) fail(where, `\`crashData.years\` must be a range like 2021-2025 (got ${JSON.stringify(data.years)})`)
+  const [from, to] = [Number(years[1]), Number(years[2])]
+  // The note is about the SII's data; a download that does not cover the
+  // analysis period would be describing the wrong crashes.
+  const outside = analysisYears.filter((y) => y < from || y > to)
+  if (outside.length > 0) {
+    fail(where, `\`crashData.years\` (${from}-${to}) must cover every analysisYear; it misses ${outside.join(', ')}`)
+  }
+  const when = `${MONTHS[Number(date[2]) - 1]} ${Number(date[3])}, ${date[1]}`
+  return `${source}, downloaded ${when} (${from}-${to} crash years)`
 }
 
 function buildHsipProgram(): HsipProgramJson {
@@ -141,7 +175,11 @@ function buildHsipProgram(): HsipProgramJson {
       fail(where, `\`analysisYears\` must be consecutive years, oldest first (got ${JSON.stringify(years)})`)
     }
   }
-  return { guidelines: guidelines.trim(), analysisYears: years }
+  return {
+    guidelines: guidelines.trim(),
+    analysisYears: years,
+    crashData: buildCrashData(where, raw.crashData, years),
+  }
 }
 
 // Same derivation as the data build's derive_hsip_fields: one flag per

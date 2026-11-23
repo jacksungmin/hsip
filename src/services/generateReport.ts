@@ -11,7 +11,7 @@ import { dataManifest } from '../state/dataManifest.svelte'
 import { list as listCatalog } from '../data/countermeasureCatalog'
 import { all as allCrashCosts } from '../data/crashCostTable'
 import { queryHsipPeriodCrashes } from './siteHelpers'
-import { HSIP_GUIDELINES, HSIP_PERIOD_LABEL, HSIP_PERIOD_LENGTH } from '../data/hsipProgram'
+import { HSIP_CRASH_DATA, HSIP_GUIDELINES, HSIP_PERIOD_LABEL, HSIP_PERIOD_LENGTH } from '../data/hsipProgram'
 import { assembleReport } from './assembleReport'
 import { captureReportMaps, createReportMapJobs } from './captureMaps'
 import { version as appVersion } from '../../package.json'
@@ -68,6 +68,7 @@ export async function prepareReportDataFromStores(): Promise<PreparedReportData>
     analysisRange: HSIP_PERIOD_LABEL,
     historyRange: dataManifest.dataRange,
     guidelines: HSIP_GUIDELINES,
+    crashData: HSIP_CRASH_DATA,
     buildId: manifest.buildId,
     appVersion,
   })

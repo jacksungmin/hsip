@@ -72,6 +72,7 @@ function makePayload(sites: Site[]): ReportPayload {
       analysisRange: '2023-2025',
       historyRange: '2018-2025',
       guidelines: '2027 TxDOT HSIP Guidelines',
+      crashData: 'TxDOT CRIS, downloaded May 19, 2026 (2021-2025 crash years)',
       crashCostTable: [],
     },
     metadata: { buildId: 'test', appVersion: '0.0.0' },

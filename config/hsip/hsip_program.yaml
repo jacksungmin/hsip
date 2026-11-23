@@ -18,3 +18,15 @@ guidelines: 2027 TxDOT HSIP Guidelines
 # published but still preliminary year never enters the SII by accident.
 # Consecutive years, oldest first.
 analysisYears: [2023, 2024, 2025]
+
+# Where the crash data came from and when it was downloaded, shown on the
+# splash screen and the report so a reader can tell which data the numbers
+# rest on. CRIS keeps changing after a download (late reports, location
+# corrections), so the date matters. Update it whenever the crash data is
+# rebuilt from a new download.
+#   years: the crash years that download covers. It must include every
+#          analysisYear; older years may come from earlier downloads.
+crashData:
+  source: TxDOT CRIS
+  downloaded: 2026-05-19
+  years: 2021-2025

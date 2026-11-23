@@ -13,6 +13,10 @@ import program from './generated/hsip-program.json'
 // follow, e.g. "2027 TxDOT HSIP Guidelines". Printed on the report.
 export const HSIP_GUIDELINES: string = program.guidelines
 
+// Where the crash data came from and when it was downloaded, e.g. "TxDOT
+// CRIS, downloaded May 19, 2026 (2021-2025 crash years)". Splash and report.
+export const HSIP_CRASH_DATA: string = program.crashData
+
 // Consecutive, oldest first; checked by the build plugin and again against
 // the published crash years at startup (dataManifest.load).
 export const HSIP_PERIOD_YEARS: readonly number[] = Object.freeze([...program.analysisYears])

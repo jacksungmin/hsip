@@ -279,8 +279,9 @@ Plain logic. None of these hold component state.
 - **db/sqliteClient**, **db/sqliteWorker**, **db/flagCodec**. Talking
   to the worker, the worker itself, and packing and unpacking the
   crash flag columns.
-- **map/baseMapStyle**, **map/overlaySource**. The basemap style URL
-  and its attribution line, and building overlay tile sources.
+- **map/baseMapStyle**, **map/overlaySource**. The basemap choices and
+  their styles, carrying the app's layers across a basemap switch, and
+  building overlay tile sources.
 - **remote/esri**. Helpers for fetching from ESRI services. Kept for
   build-time data conversion, not used while the app runs.
 

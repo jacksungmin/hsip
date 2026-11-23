@@ -17,7 +17,7 @@ is obvious and reversible.
 
 | File | What it controls |
 |---|---|
-| `app.yaml` | App name, navbar subtitle, brand colours, the map's background layer |
+| `app.yaml` | App name, navbar subtitle, brand colours, the background maps in the map menu (and the Esri key they use) |
 | `overlays.yaml` | Which reference layers are in the map's Layers panel, and how they are drawn |
 | `splash.md` | The welcome text on the loading screen |
 | `report/coverpage_about.md` | The "About This Report" prose on the exported report's cover page |

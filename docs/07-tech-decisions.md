@@ -465,8 +465,10 @@ project changed its licence. No access token or account needed.
 ### Basemap tiles
 
 **Chosen.** The VersaTiles "neutrino" style as the default, and the
-basemap is configurable rather than fixed in code: `basemap.url` in
-`config/app.yaml`. Neutrino is light and muted, which keeps crash
+basemaps are configurable rather than fixed in code: a list under
+`basemaps.options` in `config/app.yaml`, which the user picks from in a
+menu on the map: Light (the default), Esri's Gray, Community and
+Navigation street maps, and Esri imagery. Neutrino is light and muted, which keeps crash
 points, overlay layers, and the user's own drawings the most visible
 things on screen. A background map is there to sit behind the real
 data, not to compete with it.
@@ -492,6 +494,26 @@ document of one source and one layer, and supplies the values the
 address cannot carry: tile depth, tile size, attribution. Those have
 defaults suiting OpenStreetMap-derived sources, so in practice a
 client switching providers still edits one line.
+
+**Esri basemaps and a public key.** The Esri choices come from
+Esri's basemap styles service, which needs a key. The app has no
+server, so the key ships in the page; that is acceptable only because
+the key is an ArcGIS Online "API key credentials" item limited to this
+site's addresses (referrer restriction) and to basemaps, with no item
+access. Keys sit under `basemaps.keys` and are written into URLs at
+build time as `{name}`. A key expires (at most a year); when it does,
+only the Esri choices stop loading. Esri's terms require "Powered by
+Esri" on the map, which the option's `credit` adds.
+
+**Switching keeps the app's layers.** MapLibre's `setStyle` replaces
+everything, so the switch passes a `transformStyle` that copies the
+app's own sources and layers (everything not in the outgoing basemap)
+onto the new one, in order. The new style is fetched before `setStyle`
+is called, because MapLibre drops the old style at once: a provider
+that is down or blocked would otherwise take the crash layers with it.
+For the same reason the map starts on the locally built None style
+and switches to the chosen basemap after load, so a blocked provider
+(as on some agency networks) costs the background only.
 
 **What makes this safe to swap.** No app code names a layer inside
 the basemap. Overlays, region outlines, and crash points are inserted

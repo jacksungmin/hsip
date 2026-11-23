@@ -974,6 +974,54 @@ Not registered with the snapshot registry. No map styling is
 snapshotted anywhere, so registering overlays alone would make them
 the odd one out. If styling is ever included, include all of it.
 
+### BasemapState
+
+Which background map is showing. The choices are the `basemaps.options`
+list in `config/app.yaml`, in that order (`BASEMAP_OPTIONS` in
+`src/map/baseMapStyle.ts`). The app also has an internal "None"
+basemap, a plain background that is not in the menu.
+`BasemapOption` lives in `src/types.ts` and mirrors
+`config/schemas/app.schema.json`.
+
+```ts
+type BasemapOption = {
+  id: string           // remembered in the browser
+  label: string        // menu text
+  url: string          // vector style URL or raster {z}/{x}/{y} template, keys filled in
+  attribution: string  // printed on report maps
+  credit?: string      // extra map-corner text the provider requires
+  maxZoom: number      // raster only
+  tileSize: number     // raster only
+}
+
+interface BasemapState {
+  selected(): BasemapOption       // the user's choice
+  select(id: string): void        // menu choices only
+  revertTo(id: string): void      // after a failed load (may be None)
+  fallback(): BasemapOption       // the menu's first entry
+  shown(): BasemapOption          // the one actually drawn
+  setShown(id: string): void      // MapView only; remembers a menu choice in localStorage
+}
+```
+
+`BasemapPicker` calls `select`. `MapView` applies the choice in an
+`$effect` keyed on it: it fetches the style first, and only then calls
+MapLibre's `setStyle`, with `transformStyle` carrying the app's own
+sources and layers over (`carryAppLayers`). A style that fails to arrive
+leaves the map untouched; `MapView` reports it and calls `revertTo`, so
+the menu matches what is drawn. A choice is remembered only once it has
+loaded, so a provider blocked on the user's network is never what the
+next visit starts on. Report maps are drawn on `shown()`, and each
+`ReportMapAsset` carries that basemap's `attribution`.
+
+The map always starts on None, which is built locally, so the app's
+layers come up even when no basemap provider answers. If the first
+basemap then fails, the default (`fallback()`) is tried; if that fails
+too, None stays drawn and the menu button reads "No background map".
+
+The choice is a per-viewer convenience kept in `localStorage`, not part
+of the user's work, so it is not registered with the snapshot registry.
+
 ### DrawingState
 
 Which drawing tool is active. Terra Draw keeps the half-finished
@@ -1303,7 +1351,7 @@ Registered: `siteList`, `projectState`, `projectInfoState`.
 Deliberately not registered: `draftSiteState`, `drawingState`,
 `mapInteraction`, `workbenchState`, `loadingState`, and `errorState`,
 all of which hold moment-to-moment interface state that would make no
-sense restored — a failure from a previous session least of all. `overlayState` is left out too, because no map styling is
+sense restored — a failure from a previous session least of all. `overlayState` and `basemapState` are left out too, because no map styling is
 snapshotted and including overlays alone would make them the odd one
 out.
 

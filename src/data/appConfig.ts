@@ -15,4 +15,4 @@ const config: AppConfig = rawConfig as AppConfig
 
 export const identity: AppConfig['identity'] = config.identity
 export const support: AppConfig['support'] = config.support
-export const basemap: AppConfig['basemap'] = config.basemap
+export const basemaps: AppConfig['basemaps'] = config.basemaps

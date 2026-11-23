@@ -21,27 +21,67 @@ theme:
   foreground: "#002f47" # body text and headings
   destructive: "#c6093b" # errors and destructive actions
 
-# One URL. A style.json is a vector basemap; a {z}/{x}/{y} template is raster.
-#   https://tiles.versatiles.org/assets/styles/neutrino/style.json
-#   https://basemaps.cartocdn.com/gl/positron-gl-style/style.json
-#   https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png
-#   https://tile.openstreetmap.org/{z}/{x}/{y}.png
-#
-# A copied tile URL may start with "{s}." — the build drops it and says so.
-# Nothing here is secret — it ships in the page, so no private API keys.
-#
-# The default is deliberately muted so crash points stay readable on top of it.
 support:
   email: support@example.com # shown on error screens; mailto: link
 
-basemap:
-  url: https://tiles.versatiles.org/assets/styles/neutrino/style.json
+# The background maps in the map's menu, in menu order. The first is the
+# default. Each is one URL:
+# a style.json is a vector basemap, a {z}/{x}/{y} template is raster. e.g.
+#   https://tiles.versatiles.org/assets/styles/neutrino/style.json
+#   https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?token={esri}
+#   https://tile.openstreetmap.org/{z}/{x}/{y}.png
+#
+# A copied tile URL may start with "{s}." — the build drops it and says so.
+# The default is deliberately muted so crash points stay readable on top of it.
+#
+# Nothing here is secret: it ships in the page. A provider key belongs here
+# only if the provider lets you lock it to this site's address and to map
+# tiles alone, as the Esri key below is.
+basemaps:
+  keys:
+    # ArcGIS Online "HSIP Sketch Planning Tool – Basemap Key" (H-GAC org).
+    # Referrers: jacksungmin.github.io, localhost:5173. When it expires the
+    # Esri maps stop loading (the rest of the app is unaffected): generate
+    # key 2 on the item, paste it here, and redeploy.
+    esri: AAPTaPMcxtotzQUPjytOtgVBu3Q..gNN5wWpjCUWEny5hI4mqvgRYR5ONugqvNBjIbNxERuJLHQQ3HhxpDrdavmipxpTc8EJ25vZzvVO0mS4NV6vPsBkMEZnZMS04M3SYDJgRTPtKXEAlkHKXp57q00LgyFGEDy0KIm9vUS70C6JgAOcE6W-qLO3ahWQXLEiecbGUDHJtWIqs5ceVyssgzE843drUPAm034BdbPDckHOpO9W4Rzm3CJCH8O2830iMETv4YetK7EFKYPAv5u9wwUN9t9uuIA..AT1_jUjGeh7l
 
-  # Required. Only you know what your tile provider asks for — copy it from them.
-  attribution: © OpenStreetMap contributors
+  options:
+    - id: light
+      label: Light
+      url: https://tiles.versatiles.org/assets/styles/neutrino/style.json
+      # Required. Only you know what your tile provider asks for — copy it from them.
+      attribution: © OpenStreetMap contributors
 
-  # Raster only, both optional. maxZoom is the deepest zoom the provider has
-  # tiles for; set it wrong and the map blanks when zoomed in. tileSize is 512
-  # for an "@2x" endpoint.
-  # maxZoom: 19
-  # tileSize: 256
+    - id: esri-gray
+      label: Gray (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/light-gray?token={esri}
+      attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
+      credit: Powered by Esri # Esri's terms require this on the map
+
+    - id: esri-community
+      label: Community (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/community?token={esri}
+      attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
+      credit: Powered by Esri # Esri's terms require this on the map
+
+    - id: esri-navigation
+      label: Navigation (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/navigation?token={esri}
+      attribution: "Powered by Esri. Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community"
+      credit: Powered by Esri # Esri's terms require this on the map
+
+    - id: esri-imagery
+      label: Aerial (Esri)
+      url: https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/styles/arcgis/imagery?token={esri}
+      attribution: "Powered by Esri. Source: Esri, Vantor, GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS User Community"
+      credit: Powered by Esri # Esri's terms require this on the map
+
+    # Raster only, both optional. maxZoom is the deepest zoom the provider has
+    # tiles for; set it wrong and the map blanks when zoomed in. tileSize is 512
+    # for an "@2x" endpoint.
+    # - id: osm
+    #   label: OpenStreetMap
+    #   url: https://tile.openstreetmap.org/{z}/{x}/{y}.png
+    #   attribution: © OpenStreetMap contributors
+    #   maxZoom: 19
+    #   tileSize: 256

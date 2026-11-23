@@ -75,8 +75,30 @@ export function isRasterTemplate(url: string): boolean {
   return url.includes('{z}') && url.includes('{x}') && url.includes('{y}')
 }
 
-function parseBasemap(where: string, raw: Record<string, unknown>): AppConfig['basemap'] {
-  const url = str(where, 'url', raw.url)
+// `{name}` in a basemap URL is filled from `basemaps.keys`. Done here rather
+// than at runtime so the app only ever sees finished URLs, and so a typo in a
+// key name fails the build instead of shipping a map that answers 401.
+function fillKeys(where: string, url: string, keys: Record<string, string>): string {
+  return url.replace(/\{([A-Za-z][\w-]*)\}/g, (match, name: string) => {
+    if (name === 'z' || name === 'x' || name === 'y' || name === 's') return match
+    if (!(name in keys)) {
+      fail(where, `\`url\` uses {${name}} but \`basemaps.keys\` has no \`${name}\``)
+    }
+    return encodeURIComponent(keys[name])
+  })
+}
+
+function parseBasemap(
+  where: string,
+  raw: Record<string, unknown>,
+  keys: Record<string, string>,
+): AppConfig['basemaps'][number] {
+  const id = str(where, 'id', raw.id)
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id) || id === 'none') {
+    fail(where, `\`id\` must be lowercase letters, digits and dashes, and not "none" (got ${JSON.stringify(id)})`)
+  }
+  const label = str(where, 'label', raw.label)
+  const url = fillKeys(where, str(where, 'url', raw.url), keys)
 
   if (!/^https?:\/\//.test(url)) {
     fail(where, `\`url\` must be an http(s) URL (got ${JSON.stringify(url)})`)
@@ -99,7 +121,7 @@ function parseBasemap(where: string, raw: Record<string, unknown>): AppConfig['b
   const shardedUrl = url.replace(/\{s\}\./, '')
   if (shardedUrl !== url) {
     console.warn(
-      `[app-config] basemap: dropped the "{s}." subdomain placeholder from \`url\`; ` +
+      `[app-config] ${where}: dropped the "{s}." subdomain placeholder from \`url\`; ` +
         'MapLibre does not substitute it and the bare host serves the same tiles. ' +
         `Update config/app.yaml to:\n  ${shardedUrl}`,
     )
@@ -117,12 +139,43 @@ function parseBasemap(where: string, raw: Record<string, unknown>): AppConfig['b
     )
   }
 
+  const credit = raw.credit === undefined ? undefined : str(where, 'credit', raw.credit)
   return {
+    id,
+    label,
     url: shardedUrl,
     attribution: str(where, 'attribution', raw.attribution),
+    ...(credit ? { credit } : {}),
     maxZoom: num(where, 'maxZoom', raw.maxZoom, 19),
     tileSize: num(where, 'tileSize', raw.tileSize, 256),
   }
+}
+
+function parseBasemaps(raw: Record<string, unknown>): AppConfig['basemaps'] {
+  const keys: Record<string, string> = {}
+  if (raw.keys !== undefined) {
+    if (raw.keys === null || typeof raw.keys !== 'object' || Array.isArray(raw.keys)) {
+      fail('basemaps', '`keys` must be a mapping of name: key')
+    }
+    for (const [name, value] of Object.entries(raw.keys as Record<string, unknown>)) {
+      keys[name] = str('basemaps.keys', name, value)
+    }
+  }
+  if (!Array.isArray(raw.options) || raw.options.length === 0) {
+    fail('basemaps', '`options` is required and must list at least one basemap')
+  }
+  const options = raw.options.map((entry, i) => {
+    if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+      fail(`basemaps.options[${i}]`, 'each option must be a mapping')
+    }
+    return parseBasemap(`basemaps.options[${i}]`, entry as Record<string, unknown>, keys)
+  })
+  const seen = new Set<string>()
+  for (const o of options) {
+    if (seen.has(o.id)) fail('basemaps', `two options share the id "${o.id}"`)
+    seen.add(o.id)
+  }
+  return options
 }
 
 function parseConfig(text: string): AppConfig {
@@ -135,7 +188,7 @@ function parseConfig(text: string): AppConfig {
   const identity = section(root, 'identity')
   const support = section(root, 'support')
   const theme = section(root, 'theme')
-  const basemap = section(root, 'basemap')
+  const basemaps = section(root, 'basemaps')
 
   return {
     identity: {
@@ -152,7 +205,7 @@ function parseConfig(text: string): AppConfig {
       foreground: color('theme', 'foreground', theme.foreground),
       destructive: color('theme', 'destructive', theme.destructive),
     },
-    basemap: parseBasemap('basemap', basemap),
+    basemaps: parseBasemaps(basemaps),
   }
 }
 

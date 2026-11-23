@@ -249,6 +249,7 @@ export type ReportPayload = {
 // They are deliberately excluded from the semantic/persistable payload.
 export type ReportMapAsset = {
   src: string
+  attribution: string // credit for the background map the image was drawn on
   pixelWidth: number
   pixelHeight: number
   scaleLabel: string
@@ -283,16 +284,24 @@ export type AppConfig = {
     foreground: string // body text and headings
     destructive: string // errors and destructive actions
   }
-  basemap: {
-    // Either a vector style URL or a raster {z}/{x}/{y} template. Which one it
-    // is gets sniffed from the URL at use, not declared here: a raster
-    // template is exactly the URL that names those placeholders.
-    url: string
-    attribution: string
-    // Raster only; ignored for a vector style, which carries its own.
-    maxZoom: number
-    tileSize: number
-  }
+  // The background maps the user can pick from, in menu order; the first is
+  // the default. The app adds a "None" choice of its own after these.
+  basemaps: BasemapOption[]
+}
+
+export type BasemapOption = {
+  id: string // stable key, remembered in the browser as the user's choice
+  label: string // menu text
+  // Either a vector style URL or a raster {z}/{x}/{y} template. Which one it
+  // is gets sniffed from the URL at use, not declared here: a raster
+  // template is exactly the URL that names those placeholders. Any {key}
+  // placeholder has already been filled in from `basemaps.keys` by the build.
+  url: string
+  attribution: string // credit printed on report maps (and on the map, for raster)
+  credit?: string // extra text the provider requires in the map corner, e.g. "Powered by Esri"
+  // Raster only; ignored for a vector style, which carries its own.
+  maxZoom: number
+  tileSize: number
 }
 
 // Overlay layers, authored by hand in config/overlays.yaml and converted to

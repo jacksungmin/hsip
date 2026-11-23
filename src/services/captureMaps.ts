@@ -5,7 +5,8 @@ import maplibregl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import turfBbox from '@turf/bbox'
 import type { Feature, FeatureCollection, Point } from 'geojson'
-import { baseMapStyle, addSlotLayers } from '../map/baseMapStyle'
+import { addSlotLayers, noneStyle, resolveBasemapStyle } from '../map/baseMapStyle'
+import { basemapState } from '../state/basemapState.svelte'
 import { SEVERITY_MAP_COLORS } from '../data/severityMeta'
 import type {
   CrashRecord,
@@ -360,6 +361,7 @@ function captureAsset(
   map: maplibregl.Map,
   job: ReportMapJob,
   labels: ReportMapData['labels'],
+  attribution: string,
 ): ReportMapAsset {
   const canvas = drawOverviewLabels(map, labels)
   const scale = scaleForMap(map, job.width, job.height)
@@ -368,6 +370,7 @@ function captureAsset(
       src: canvas.toDataURL('image/png'),
       pixelWidth: canvas.width,
       pixelHeight: canvas.height,
+      attribution,
       ...scale,
     }
   } catch (error) {
@@ -399,10 +402,15 @@ export async function captureReportMaps({
   const assets: ReportAssets = { overviewMap: null, siteMaps: {}, partMaps: {} }
   if (jobs.length === 0) return assets
 
+  // The background map the user is looking at. Already fetched for the live
+  // map, so this is a cache hit; if it somehow fails, the report still gets
+  // its maps, on a plain background.
+  const basemap = basemapState.shown()
+  const style = await resolveBasemapStyle(basemap).catch(() => noneStyle())
   const container = createCaptureContainer(jobs[0])
   const map = new maplibregl.Map({
     container,
-    style: baseMapStyle(),
+    style,
     center: [-95.37, 29.76],
     zoom: 8,
     interactive: false,
@@ -431,7 +439,7 @@ export async function captureReportMaps({
       })
       map.triggerRepaint()
       await idle
-      assignAsset(assets, job, captureAsset(map, job, data.labels))
+      assignAsset(assets, job, captureAsset(map, job, data.labels, basemap.attribution))
       onProgress?.({ completed: jobIndex + 1, total: jobs.length, label: job.label })
     }
 

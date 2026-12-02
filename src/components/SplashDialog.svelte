@@ -39,7 +39,7 @@
 <Dialog.Root bind:open>
   <Dialog.Content
     showCloseButton={false}
-    class="sm:max-w-xl gap-0 p-0 overflow-hidden"
+    class="sm:max-w-xl gap-0 p-0 overflow-hidden max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]"
     onInteractOutside={(e) => e.preventDefault()}
     onEscapeKeydown={(e) => { if (!loadingState.done) e.preventDefault() }}
   >
@@ -54,7 +54,12 @@
       {/if}
     </div>
 
-    <div class="px-6 pt-5 pb-4">
+    <!-- On a short screen (a phone) the dialog is capped at the screen height
+         and only this middle part scrolls, so the heading and the footer with
+         Enter workspace stay in view. Without the cap the centered dialog
+         runs off the top and bottom of the screen, and the page behind it is
+         locked, so the button cannot be reached. -->
+    <div class="min-h-0 overflow-y-auto overscroll-contain px-6 pt-5 pb-4">
       <!-- overflow-hidden makes this div a block formatting context so it
            contains the floated logo; without it the float escapes the div's
            height and can overlap the workflow cards below. -->
@@ -68,7 +73,9 @@
         </div>
       </div>
 
-      <div class="mt-5 grid grid-cols-[1fr_auto_1fr] items-stretch gap-3">
+      <!-- Side by side with an arrow from sm up; stacked on phones, where two
+           columns squeeze the text to a word per line. -->
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch gap-3">
         <div class="flex items-start gap-3 rounded-lg border p-3">
           <span class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary">01</span>
           <div class="min-w-0">
@@ -79,7 +86,7 @@
           </div>
         </div>
 
-        <div class="grid place-items-center text-muted-foreground/50">
+        <div class="hidden sm:grid place-items-center text-muted-foreground/50">
           <ArrowRightIcon size={14} />
         </div>
 

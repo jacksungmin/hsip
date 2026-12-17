@@ -128,6 +128,16 @@
           "type": "string",
           "format": "email",
           "minLength": 1
+        },
+        "guideUrl": {
+          "description": "User guide. Linked from the navbar and the welcome screen, opening in a new tab. Leave out to hide the link.",
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "videoUrl": {
+          "description": "Video tutorial. Linked from the navbar and the welcome screen, opening in a new tab. Leave out to hide the link.",
+          "type": "string",
+          "pattern": "^https?://"
         }
       }
     },

@@ -48,6 +48,15 @@ function str(where: string, key: string, value: unknown): string {
   return value.trim()
 }
 
+function optUrl(where: string, key: string, value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined
+  const text = str(where, key, value)
+  if (!/^https?:\/\//.test(text)) {
+    fail(where, `\`${key}\` must be an http(s) URL (got ${JSON.stringify(text)})`)
+  }
+  return text
+}
+
 function color(where: string, key: string, value: unknown): string {
   const text = str(where, key, value)
   if (!HEX.test(text)) {
@@ -198,6 +207,8 @@ function parseConfig(text: string): AppConfig {
     },
     support: {
       email: str('support', 'email', support.email),
+      guideUrl: optUrl('support', 'guideUrl', support.guideUrl),
+      videoUrl: optUrl('support', 'videoUrl', support.videoUrl),
     },
     theme: {
       primary: color('theme', 'primary', theme.primary),

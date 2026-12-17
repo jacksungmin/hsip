@@ -278,6 +278,8 @@ export type AppConfig = {
   }
   support: {
     email: string // shown on error screens as a mailto: link
+    guideUrl?: string // user guide; navbar and welcome screen link, hidden when absent
+    videoUrl?: string // video tutorial; navbar and welcome screen link, hidden when absent
   }
   theme: {
     primary: string // brand colour; white text is drawn on it

@@ -23,6 +23,10 @@ theme:
 
 support:
   email: support@example.com # shown on error screens; mailto: link
+  # Help links in the navbar and on the welcome screen; each opens in a new
+  # tab. Optional: leave one out and its link is not shown.
+  guideUrl: https://jacksungmin.github.io/hsip/guide/ # user guide (public/guide/index.html)
+  videoUrl: https://datalab.h-gac.com/video/hsip-sketch-planning-tool-tutorial.mp4 # video tutorial
 
 # The background maps in the map's menu, in menu order. The first is the
 # default. Each is one URL:

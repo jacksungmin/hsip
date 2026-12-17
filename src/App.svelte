@@ -25,6 +25,8 @@
   import { viewMode } from './state/viewMode.svelte'
   import { workbenchState } from './state/workbenchState.svelte'
   import CircleArrowLeft from '@lucide/svelte/icons/circle-arrow-left'
+  import BookOpenIcon from '@lucide/svelte/icons/book-open'
+  import CirclePlayIcon from '@lucide/svelte/icons/circle-play'
   import type { DrawResult } from './types'
   import Button from '$lib/components/ui/button/button.svelte'
   import * as Tooltip from '$lib/components/ui/tooltip'
@@ -187,6 +189,35 @@
           <Tooltip.Content>Exit Countermeasure Planning to Go Back</Tooltip.Content>
         </Tooltip.Root>
       </Tooltip.Provider>
+    {/if}
+
+    <!-- Help links from config/app.yaml; each opens in a new tab so the
+         user's unsaved work in this one is not lost. -->
+    {#if support.guideUrl || support.videoUrl}
+      <nav class="ml-auto flex items-center gap-1" aria-label="Help">
+        {#if support.guideUrl}
+          <a
+            href={support.guideUrl}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-primary-foreground/90 hover:bg-primary-foreground/15 hover:text-primary-foreground"
+          >
+            <BookOpenIcon size={14} />
+            User Guide
+          </a>
+        {/if}
+        {#if support.videoUrl}
+          <a
+            href={support.videoUrl}
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs text-primary-foreground/90 hover:bg-primary-foreground/15 hover:text-primary-foreground"
+          >
+            <CirclePlayIcon size={14} />
+            Video Tutorial
+          </a>
+        {/if}
+      </nav>
     {/if}
   </header>
 

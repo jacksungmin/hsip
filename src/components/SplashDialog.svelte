@@ -3,7 +3,7 @@
   import * as Dialog from '$lib/components/ui/dialog'
   import { Button } from '$lib/components/ui/button'
   import { loadingState } from '../state/loadingState.svelte'
-  import { identity } from '../data/appConfig'
+  import { identity, support } from '../data/appConfig'
   import hgacLogo from '../../config/assets/logo.png'
   import splashMarkdown from '../../config/splash.md?raw'
   import { HSIP_CRASH_DATA, HSIP_GUIDELINES, HSIP_PERIOD_LABEL } from '../data/hsipProgram'
@@ -11,6 +11,8 @@
   import ArrowRightIcon from '@lucide/svelte/icons/arrow-right'
   import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle'
   import CheckIcon from '@lucide/svelte/icons/check'
+  import BookOpenIcon from '@lucide/svelte/icons/book-open'
+  import CirclePlayIcon from '@lucide/svelte/icons/circle-play'
 
   let open = $state(true)
 
@@ -36,11 +38,14 @@
   )
 </script>
 
+<!-- onOpenAutoFocus: the dialog would otherwise focus its first link (the
+     user guide) on open and draw a focus ring around it. -->
 <Dialog.Root bind:open>
   <Dialog.Content
     showCloseButton={false}
     class="sm:max-w-xl gap-0 p-0 overflow-hidden max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]"
     onInteractOutside={(e) => e.preventDefault()}
+    onOpenAutoFocus={(e) => e.preventDefault()}
     onEscapeKeydown={(e) => { if (!loadingState.done) e.preventDefault() }}
   >
     <div class="border-b px-6 py-4">
@@ -100,6 +105,26 @@
           </div>
         </div>
       </div>
+
+      <!-- Help links from config/app.yaml (also in the navbar). New tab, so
+           the loading progress here is not interrupted. -->
+      {#if support.guideUrl || support.videoUrl}
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <span class="text-muted-foreground">New to the tool?</span>
+          {#if support.guideUrl}
+            <a href={support.guideUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-primary underline">
+              <BookOpenIcon size={14} />
+              Read the user guide
+            </a>
+          {/if}
+          {#if support.videoUrl}
+            <a href={support.videoUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-primary underline">
+              <CirclePlayIcon size={14} />
+              Watch the video tutorial
+            </a>
+          {/if}
+        </div>
+      {/if}
     </div>
 
     <div class="border-t bg-muted/30 px-6 py-4">
